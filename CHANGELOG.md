@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - The `infinispan` cache store, with atomic increments, decrements and
@@ -18,3 +20,6 @@ follows [Semantic Versioning](https://semver.org/).
 - Laravel 12 and 13, on PHP 8.2 to 8.5, with the `infinispan`
   extension 0.2. Laravel 11 is out of support, and Composer refuses
   every 11.x release for its open security advisories.
+
+[Unreleased]: https://github.com/marciopaiva/infinispan-laravel/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/marciopaiva/infinispan-laravel/releases/tag/v0.1.0

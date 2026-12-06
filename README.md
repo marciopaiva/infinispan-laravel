@@ -8,7 +8,7 @@ extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext
 which keeps one connection per PHP process: a PHP-FPM worker connects once
 and reuses it for every request.
 
-**Status: pre-release.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux.
+**Status: 0.1, early.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux.
 
 ## Install
 
