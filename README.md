@@ -8,7 +8,7 @@ extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext
 which keeps one connection per PHP process: a PHP-FPM worker connects once
 and reuses it for every request.
 
-**Status: pre-release.** Laravel 11, 12 and 13, PHP 8.2 to 8.5, Linux.
+**Status: pre-release.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux.
 
 ## Install
 
@@ -90,7 +90,7 @@ connection with other caches or prefixes in `config/cache.php`:
 
 - **Cache store.** Everything Laravel's `Cache` offers. Values are
   serialized, except integers and floats, which are stored as text so
-  that increments work on them. `serializable_classes` (Laravel 13's
+  that increments work on them. `serializable_classes` (Laravel's
   `cache.serializable_classes`, or per store) limits which classes a
   cached object may be.
 - **`Cache::add`** is one `putIfAbsent`, atomic on the server.

@@ -6,6 +6,7 @@ namespace Infinispan\Laravel\Tests\Live;
 
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
+use Infinispan\Client;
 
 final class LockTest extends LiveTestCase
 {
@@ -17,12 +18,12 @@ final class LockTest extends LiveTestCase
 
         $this->assertTrue($first->acquire());
         $this->assertFalse($second->acquire());
-        $this->assertTrue($second->isLocked());
+        $this->assertTrue($this->locked($name));
         $this->assertTrue($first->isOwnedByCurrentProcess());
 
         $this->assertFalse($second->release(), 'a lock is released only by its owner');
         $this->assertTrue($first->release());
-        $this->assertFalse($first->isLocked());
+        $this->assertFalse($this->locked($name));
         $this->assertTrue($second->acquire());
         $second->release();
     }
@@ -31,7 +32,7 @@ final class LockTest extends LiveTestCase
     {
         $name = self::key('lock-callback');
         $this->assertSame('done', Cache::lock($name, 60)->get(fn () => 'done'));
-        $this->assertFalse(Cache::lock($name)->isLocked());
+        $this->assertFalse($this->locked($name));
     }
 
     public function test_block_gives_up_after_the_wait(): void
@@ -57,7 +58,7 @@ final class LockTest extends LiveTestCase
         $lock->acquire();
 
         $this->assertTrue(Cache::restoreLock($name, $lock->owner())->release());
-        $this->assertFalse(Cache::lock($name)->isLocked());
+        $this->assertFalse($this->locked($name));
     }
 
     public function test_force_release_ignores_the_owner(): void
@@ -66,7 +67,7 @@ final class LockTest extends LiveTestCase
         Cache::lock($name, 60)->acquire();
         Cache::lock($name)->forceRelease();
 
-        $this->assertFalse(Cache::lock($name)->isLocked());
+        $this->assertFalse($this->locked($name));
     }
 
     public function test_an_expired_lock_taken_by_someone_else_is_not_released_by_its_former_owner(): void
@@ -95,5 +96,11 @@ final class LockTest extends LiveTestCase
         sleep(2);
         $this->assertTrue($lock->isOwnedByCurrentProcess());
         $lock->release();
+    }
+
+    /** Lock::isLocked() is Laravel 13 only, so read the lock cache. */
+    private function locked(string $name): bool
+    {
+        return $this->app->make(Client::class)->cache('laravel-locks')->containsKey($name);
     }
 }
