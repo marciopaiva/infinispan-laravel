@@ -15,5 +15,6 @@ follows [Semantic Versioning](https://semver.org/).
 - The `infinispan` session driver.
 - `Infinispan\Laravel\SimpleCache`, a PSR-16 cache that does not need
   Laravel.
-- Laravel 11, 12 and 13, on PHP 8.2 to 8.5, with the `infinispan`
-  extension 0.2.
+- Laravel 12 and 13, on PHP 8.2 to 8.5, with the `infinispan`
+  extension 0.2. Laravel 11 is out of support, and Composer refuses
+  every 11.x release for its open security advisories.
