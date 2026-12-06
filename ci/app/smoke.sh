@@ -25,6 +25,7 @@ ENV
 cat "$package/ci/app/routes.php" | sed 1d >> routes/web.php
 
 php artisan config:cache --quiet
+php artisan infinispan:caches
 php artisan cache:clear
 php artisan serve --port=8123 --no-reload >"$app/serve.log" 2>&1 &
 trap 'kill %1 2>/dev/null || true' EXIT

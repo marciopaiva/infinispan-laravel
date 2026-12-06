@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\ServiceProvider;
 use Infinispan\Client;
+use Infinispan\Laravel\Console\CreateCachesCommand;
 
 /**
  * Registers the "infinispan" cache store and session driver.
@@ -40,6 +41,10 @@ class InfinispanServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/infinispan.php' => $this->app->configPath('infinispan.php'),
         ], 'infinispan-config');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CreateCachesCommand::class]);
+        }
 
         $this->callAfterResolving('cache', fn (CacheManager $cache) => $cache->extend('infinispan', function (Application $app, array $config) {
             $client = $app->make(Client::class);

@@ -42,4 +42,12 @@ return [
     'lock_cache' => env('INFINISPAN_LOCK_CACHE', 'laravel-locks'),
     'session_cache' => env('INFINISPAN_SESSION_CACHE', 'laravel-sessions'),
 
+    // The configuration `php artisan infinispan:caches` creates those
+    // caches with, in XML, JSON or YAML. A distributed cache works on one
+    // server and on a cluster.
+    'cache_configuration' => env(
+        'INFINISPAN_CACHE_CONFIGURATION',
+        '<distributed-cache><encoding media-type="application/octet-stream"/></distributed-cache>',
+    ),
+
 ];

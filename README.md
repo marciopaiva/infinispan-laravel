@@ -8,7 +8,8 @@ extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext
 which keeps one connection per PHP process: a PHP-FPM worker connects once
 and reuses it for every request.
 
-**Status: 0.1, early.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux.
+**Status: 0.1, early.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux, with
+the `infinispan` extension 0.3.
 
 ## Install
 
@@ -26,16 +27,20 @@ composer require marciopaiva/infinispan-laravel
 ```
 
 The server needs the caches the drivers use, `laravel-cache`,
-`laravel-locks` and `laravel-sessions` by default, for example:
+`laravel-locks` and `laravel-sessions` by default. Once the connection
+is configured (below), create the missing ones:
 
-```xml
-<local-cache name="laravel-cache"/>
-<local-cache name="laravel-locks"/>
-<local-cache name="laravel-sessions"/>
+```sh
+php artisan infinispan:caches
 ```
 
-Use distributed caches on a cluster. A cache with no default lifespan
-keeps `Cache::forever` values forever; with one, that lifespan applies.
+It creates each missing cache as a distributed cache, or with the
+configuration in `INFINISPAN_CACHE_CONFIGURATION` (XML, JSON or YAML),
+and leaves existing ones alone. `--volatile` keeps them out of the
+server's configuration, so a restart removes them. The user needs the
+server's admin permission. Caches can also be defined in the server's
+own configuration instead. A cache with no default lifespan keeps
+`Cache::forever` values forever; with one, that lifespan applies.
 
 ## Configure
 
@@ -65,6 +70,7 @@ INFINISPAN_PASSWORD=secret
 | `INFINISPAN_CACHE` | `laravel-cache` | The cache the cache store uses. |
 | `INFINISPAN_LOCK_CACHE` | `laravel-locks` | The cache atomic locks live in. |
 | `INFINISPAN_SESSION_CACHE` | `laravel-sessions` | The cache the session driver uses. |
+| `INFINISPAN_CACHE_CONFIGURATION` | a distributed cache | What `infinispan:caches` creates missing caches with. |
 
 To change more than the environment allows, publish the configuration:
 
