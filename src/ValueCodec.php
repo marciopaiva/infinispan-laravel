@@ -32,12 +32,35 @@ final class ValueCodec
         return serialize($value);
     }
 
+    /**
+     * A value this package did not write, such as a raw string another
+     * client stored, reads as null, which Laravel treats as a miss.
+     */
     public function decode(string $stored): mixed
     {
         if (is_numeric($stored)) {
             return $stored + 0;
         }
 
-        return unserialize($stored, ['allowed_classes' => $this->allowedClasses]);
+        return self::unserialize($stored, $this->allowedClasses);
+    }
+
+    /**
+     * unserialize() without its warning, which Laravel's error handler
+     * would turn into an ErrorException. Returns null for anything that is
+     * not serialize() output, and the value otherwise.
+     *
+     * @param  array<int, class-string>|bool  $allowedClasses
+     */
+    public static function unserialize(string $stored, array|bool $allowedClasses): mixed
+    {
+        set_error_handler(static fn (): bool => true);
+        try {
+            $value = unserialize($stored, ['allowed_classes' => $allowedClasses]);
+        } finally {
+            restore_error_handler();
+        }
+
+        return $value === false && $stored !== serialize(false) ? null : $value;
     }
 }

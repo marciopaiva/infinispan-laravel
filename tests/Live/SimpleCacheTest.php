@@ -17,6 +17,10 @@ final class SimpleCacheTest extends TestCase
 {
     private SimpleCache $cache;
 
+    private \Infinispan\Cache $raw;
+
+    private string $prefix;
+
     protected function setUp(): void
     {
         if (! getenv('INFINISPAN_LIVE')) {
@@ -27,7 +31,23 @@ final class SimpleCacheTest extends TestCase
             'username' => getenv('INFINISPAN_USERNAME') ?: null,
             'password' => getenv('INFINISPAN_PASSWORD') ?: null,
         ]));
-        $this->cache = new SimpleCache($client->cache('laravel-cache'), 'psr16.'.bin2hex(random_bytes(4)).'.');
+        $this->raw = $client->cache('laravel-cache');
+        $this->prefix = 'psr16.'.bin2hex(random_bytes(4)).'.';
+        $this->cache = new SimpleCache($this->raw, $this->prefix);
+    }
+
+    public function test_a_value_another_client_wrote_is_a_miss_even_under_a_strict_error_handler(): void
+    {
+        $this->raw->put($this->prefix.'foreign', 'hello');
+        set_error_handler(static function (int $level, string $message): never {
+            throw new \ErrorException($message, 0, $level);
+        });
+        try {
+            $this->assertSame('default', $this->cache->get('foreign', 'default'));
+            $this->assertSame(['foreign' => 'default'], $this->cache->getMultiple(['foreign'], 'default'));
+        } finally {
+            restore_error_handler();
+        }
     }
 
     public function test_a_stored_null_or_false_is_not_a_miss(): void

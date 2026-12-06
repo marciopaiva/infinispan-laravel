@@ -7,6 +7,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-06
+
+### Fixed
+
+- Reading a value this package did not write, such as a raw string
+  another client stored, threw an `ErrorException` under Laravel's error
+  handler. It reads as a miss now, as documented.
+
+### Changed
+
+- The README says the lock cache must have no default lifespan, since a
+  lock taken for 0 seconds would get it.
+
 ## [0.2.1] - 2026-12-06
 
 ### Changed
