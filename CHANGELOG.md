@@ -7,6 +7,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `php artisan infinispan:caches`, which creates the caches the store,
+  locks and sessions use when they are missing, with the configuration
+  in `INFINISPAN_CACHE_CONFIGURATION`.
+
+### Changed
+
+- Requires the `infinispan` extension 0.3, for its administration API.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
