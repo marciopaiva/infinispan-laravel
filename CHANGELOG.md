@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to `marciopaiva/infinispan-laravel` are documented
+here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and versioning
+follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The `infinispan` cache store, with atomic increments, decrements and
+  `touch` that keep the value's expiry, and atomic locks that only their
+  owner can release or refresh.
+- The `infinispan` session driver.
+- `Infinispan\Laravel\SimpleCache`, a PSR-16 cache that does not need
+  Laravel.
+- Laravel 11, 12 and 13, on PHP 8.2 to 8.5, with the `infinispan`
+  extension 0.2.

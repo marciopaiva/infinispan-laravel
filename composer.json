@@ -1,0 +1,47 @@
+{
+    "name": "marciopaiva/infinispan-laravel",
+    "description": "Laravel cache store, atomic locks and session driver, and a PSR-16 cache, for Infinispan through the infinispan PHP extension",
+    "type": "library",
+    "keywords": ["infinispan", "data-grid", "hot-rod", "laravel", "cache", "session", "lock", "psr-16"],
+    "homepage": "https://github.com/marciopaiva/infinispan-laravel",
+    "license": ["MIT", "Apache-2.0"],
+    "support": {
+        "issues": "https://github.com/marciopaiva/infinispan-laravel/issues",
+        "source": "https://github.com/marciopaiva/infinispan-laravel"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-infinispan": "^0.2",
+        "illuminate/cache": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/session": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "psr/simple-cache": "^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Infinispan\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Infinispan\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Infinispan\\Laravel\\InfinispanServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -1,0 +1,154 @@
+# infinispan-laravel
+
+A Laravel cache store, atomic locks and session driver for
+[Infinispan](https://infinispan.org) and Red Hat Data Grid, plus a PSR-16
+cache for any PHP application. It talks Hot Rod, Infinispan's binary
+protocol, through the [`infinispan` PHP
+extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext),
+which keeps one connection per PHP process: a PHP-FPM worker connects once
+and reuses it for every request.
+
+**Status: pre-release.** Laravel 11, 12 and 13, PHP 8.2 to 8.5, Linux.
+
+## Install
+
+The extension comes first. [PIE](https://github.com/php/pie) 1.6 or newer
+installs a prebuilt binary (x86_64 and arm64, glibc 2.36+ or musl):
+
+```sh
+pie install marciopaiva/infinispan-php
+```
+
+Then the package. Laravel discovers its service provider:
+
+```sh
+composer require marciopaiva/infinispan-laravel
+```
+
+The server needs the caches the drivers use, `laravel-cache`,
+`laravel-locks` and `laravel-sessions` by default, for example:
+
+```xml
+<local-cache name="laravel-cache"/>
+<local-cache name="laravel-locks"/>
+<local-cache name="laravel-sessions"/>
+```
+
+Use distributed caches on a cluster. A cache with no default lifespan
+keeps `Cache::forever` values forever; with one, that lifespan applies.
+
+## Configure
+
+Point the drivers at the server in `.env`:
+
+```dotenv
+CACHE_STORE=infinispan
+SESSION_DRIVER=infinispan
+
+INFINISPAN_SERVERS=127.0.0.1:11222
+INFINISPAN_USERNAME=admin
+INFINISPAN_PASSWORD=secret
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `INFINISPAN_SERVERS` | `127.0.0.1:11222` | Seed servers as `host:port`, separated by commas. The client discovers the rest of a cluster and routes each key to the node that owns it. |
+| `INFINISPAN_USERNAME` | not set | Without it, the client does not authenticate. |
+| `INFINISPAN_PASSWORD` | not set | Required when a username is set. |
+| `INFINISPAN_SASL_MECHANISM` | `SCRAM-SHA-512` | `SCRAM-SHA-512`, `DIGEST-SHA-256` or `PLAIN`. Use `PLAIN` only over TLS. |
+| `INFINISPAN_TLS` | `false` | Connect over TLS. |
+| `INFINISPAN_TLS_SERVER_NAME` | the first server's host | The name the server certificate must carry. |
+| `INFINISPAN_TLS_CA` | not set | A PEM file with the CA certificates to trust. Without it, the operating system's trust store is used. |
+| `INFINISPAN_TLS_CERT`, `INFINISPAN_TLS_KEY` | not set | A client certificate and its key, for mutual TLS. |
+| `INFINISPAN_TIMEOUT` | `5` | Seconds allowed for connecting and for each operation. |
+| `INFINISPAN_MAX_RETRIES` | the client's | How often a failed operation is retried on another node. |
+| `INFINISPAN_CACHE` | `laravel-cache` | The cache the cache store uses. |
+| `INFINISPAN_LOCK_CACHE` | `laravel-locks` | The cache atomic locks live in. |
+| `INFINISPAN_SESSION_CACHE` | `laravel-sessions` | The cache the session driver uses. |
+
+To change more than the environment allows, publish the configuration:
+
+```sh
+php artisan vendor:publish --tag=infinispan-config
+```
+
+The package declares a store named `infinispan`. More stores can share the
+connection with other caches or prefixes in `config/cache.php`:
+
+```php
+'stores' => [
+    'reports' => [
+        'driver' => 'infinispan',
+        'cache' => 'reports',          // default: INFINISPAN_CACHE
+        'lock_cache' => 'laravel-locks', // default: INFINISPAN_LOCK_CACHE
+        'prefix' => 'reports:',        // default: cache.prefix
+    ],
+],
+```
+
+## What it does
+
+- **Cache store.** Everything Laravel's `Cache` offers. Values are
+  serialized, except integers and floats, which are stored as text so
+  that increments work on them. `serializable_classes` (Laravel 13's
+  `cache.serializable_classes`, or per store) limits which classes a
+  cached object may be.
+- **`Cache::add`** is one `putIfAbsent`, atomic on the server.
+- **Atomic increments.** `increment`, `decrement` and `touch` read the
+  value with its version and write only if nobody wrote in between,
+  retrying with a short random backoff. They are atomic across every
+  process and server node, and keep the value's expiry. A missing key
+  starts from 0, as in Redis. After 32 lost races in a row an increment
+  throws `Infinispan\Laravel\ContentionException`.
+- **Atomic locks.** `Cache::lock()` acquires with `putIfAbsent`. Release
+  and refresh check the owner and write only if the lock entry is
+  unchanged, so a former owner whose lock expired never releases or
+  extends the lock someone else holds now. `restoreLock`, `block` and
+  `forceRelease` work as usual.
+- **Sessions.** One entry per session, expiring after `session.lifetime`.
+  The server removes expired sessions, so garbage collection does nothing.
+- **`flush`** clears the whole Infinispan cache, so give each application
+  a cache of its own rather than only a prefix.
+
+## PSR-16, without Laravel
+
+`Infinispan\Laravel\SimpleCache` needs only the extension and
+`psr/simple-cache`:
+
+```php
+$client = new Infinispan\Client(['servers' => 'cache.internal:11222']);
+$cache = new Infinispan\Laravel\SimpleCache($client->cache('app'), prefix: 'app:');
+
+$cache->set('greeting', ['hello' => 'world'], 300);
+$cache->get('greeting');
+```
+
+A `null` TTL uses the Infinispan cache's default lifespan, and a TTL of 0
+or less deletes the key, as PSR-16 asks. Connection and server failures
+throw the extension's exceptions (`Infinispan\ConnectionException` and
+others), not PSR-16 exceptions.
+
+## Tests
+
+Unit tests need the extension but no server:
+
+```sh
+composer install
+vendor/bin/phpunit --testsuite unit
+```
+
+Live tests need Docker for the server:
+
+```sh
+ci/infinispan/setup.sh
+INFINISPAN_LIVE=1 INFINISPAN_USERNAME=testuser INFINISPAN_PASSWORD=testpass \
+  vendor/bin/phpunit --testsuite live
+ci/infinispan/teardown.sh
+```
+
+`INFINISPAN_VERSION` picks the server image, 15.1 by default.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT), at your option.
