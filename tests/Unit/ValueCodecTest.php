@@ -21,6 +21,22 @@ final class ValueCodecTest extends TestCase
         $this->assertSame(1.5, $codec->decode('1.5'));
     }
 
+    public function test_a_value_written_by_someone_else_reads_as_null_without_a_warning(): void
+    {
+        // As Laravel's error handler does: any warning becomes an exception.
+        set_error_handler(static function (int $level, string $message): never {
+            throw new \ErrorException($message, 0, $level);
+        });
+        try {
+            $codec = new ValueCodec();
+            $this->assertNull($codec->decode('hello'));
+            $this->assertNull($codec->decode('a:1:{'));
+            $this->assertFalse($codec->decode(serialize(false)));
+        } finally {
+            restore_error_handler();
+        }
+    }
+
     /** @return iterable<string, array{mixed}> */
     public static function values(): iterable
     {

@@ -110,7 +110,9 @@ connection with other caches or prefixes in `config/cache.php`:
   and refresh check the owner and write only if the lock entry is
   unchanged, so a former owner whose lock expired never releases or
   extends the lock someone else holds now. `restoreLock`, `block` and
-  `forceRelease` work as usual.
+  `forceRelease` work as usual. Give the lock cache no default lifespan
+  or expiration: a lock taken for 0 seconds, meant to last until it is
+  released, gets the cache's default lifespan instead.
 - **Sessions.** One entry per session, expiring after `session.lifetime`.
   The server removes expired sessions, so garbage collection does nothing.
 - **`flush`** clears the whole Infinispan cache, so give each application

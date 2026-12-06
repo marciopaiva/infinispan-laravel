@@ -142,11 +142,14 @@ class SimpleCache implements CacheInterface
 
     private function decode(string $stored, mixed $default): mixed
     {
-        $value = unserialize($stored, ['allowed_classes' => $this->allowedClasses]);
-
         // A value this class did not write, such as a raw string another
-        // client stored, reads as a miss.
-        return $value === false && $stored !== serialize(false) ? $default : $value;
+        // client stored, reads as a miss. A stored null is a hit, so the
+        // check is on the raw text, not the result.
+        if ($stored === serialize(null)) {
+            return null;
+        }
+
+        return ValueCodec::unserialize($stored, $this->allowedClasses) ?? $default;
     }
 
     /**
