@@ -11,7 +11,7 @@
     },
     "require": {
         "php": "^8.2",
-        "ext-infinispan": "^0.3 || ^0.4",
+        "ext-infinispan": "^0.3 || ^0.4 || ^0.5",
         "illuminate/cache": "^12.0 || ^13.0",
         "illuminate/contracts": "^12.0 || ^13.0",
         "illuminate/session": "^12.0 || ^13.0",
