@@ -71,6 +71,38 @@ jobs:
         if: always()
         run: ci/infinispan/teardown.sh
 
+  app:
+    name: A fresh Laravel app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer
+
+      - name: Install the infinispan extension
+        run: |
+          asset="php_infinispan-${EXTENSION_VERSION}_php8.4-x86_64-linux-glibc-nts.zip"
+          gh release download "$EXTENSION_VERSION" -R marciopaiva/infinispan-php -p "$asset" -D "$RUNNER_TEMP/ext"
+          unzip -o "$RUNNER_TEMP/ext/$asset" -d "$RUNNER_TEMP/ext"
+          echo "extension=$RUNNER_TEMP/ext/infinispan.so" \
+            | sudo tee "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-infinispan.ini"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Start Infinispan
+        run: ci/infinispan/setup.sh
+
+      - name: Requests through a fresh app
+        run: ci/app/smoke.sh
+
+      - name: Stop Infinispan
+        if: always()
+        run: ci/infinispan/teardown.sh
+
   composer:
     runs-on: ubuntu-24.04
     steps:
