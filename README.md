@@ -1,5 +1,12 @@
 # infinispan-laravel
 
+[![CI](https://github.com/marciopaiva/infinispan-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/marciopaiva/infinispan-laravel/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/marciopaiva/infinispan-laravel.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![Downloads](https://img.shields.io/packagist/dt/marciopaiva/infinispan-laravel.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![PHP](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/php.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![Laravel](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/illuminate%2Fsupport.svg?label=Laravel)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+
 A Laravel cache store, atomic locks and session driver for
 [Infinispan](https://infinispan.org) and Red Hat Data Grid, plus a PSR-16
 cache for any PHP application. It talks Hot Rod, Infinispan's binary
@@ -8,7 +15,7 @@ extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext
 which keeps one connection per PHP process: a PHP-FPM worker connects once
 and reuses it for every request.
 
-**Status: 0.1, early.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux, with
+**Status: 0.2, early.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux, with
 the `infinispan` extension 0.3 to 0.5.
 
 ## Install
