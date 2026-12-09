@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Changed
 
 - The PSR-16 cache moved to `marciopaiva/infinispan-psr`, which this
