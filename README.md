@@ -128,6 +128,28 @@ connection with other caches or prefixes in `config/cache.php`:
 - **`flush`** clears the whole Infinispan cache, so give each application
   a cache of its own rather than only a prefix.
 
+## Laravel Octane
+
+The package works under [Octane](https://laravel.com/docs/octane) with
+FrankenPHP, RoadRunner and Swoole, and CI runs a fresh application on
+each of them. Octane keeps workers alive between requests, and the
+extension keeps its connections with them: each worker connects once,
+on its first request, and nothing needs resetting between requests.
+
+- **FrankenPHP** runs thread-safe PHP, which the extension supports
+  from 0.6. Use a FrankenPHP that loads PHP extensions, such as the
+  `dunglas/frankenphp` Docker image, and install the extension in it
+  with `pie install marciopaiva/infinispan-php`. The static binary
+  `octane:install` downloads embeds its own PHP and cannot load it.
+  Each PHP thread keeps its own connections.
+- **RoadRunner** and **Swoole** run non-thread-safe PHP, with one set of
+  connections per worker process.
+
+Calls to Infinispan are synchronous: a worker waits for the server's
+answer before it goes on. Under Swoole that pauses every coroutine of
+the worker, so keep Infinispan calls out of code that relies on
+coroutines running side by side.
+
 ## PSR-16, without Laravel
 
 `Infinispan\Laravel\SimpleCache` needs only the extension and
