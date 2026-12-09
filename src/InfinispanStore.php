@@ -7,7 +7,8 @@ namespace Infinispan\Laravel;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Store;
 use Infinispan\Cache;
-use ValueError;
+use Infinispan\Psr\Key;
+use Infinispan\Psr\ValueCodec;
 
 /**
  * A Laravel cache store on an Infinispan cache, with atomic locks kept in
@@ -49,15 +50,7 @@ class InfinispanStore implements LockProvider, Store
     public function many(array $keys): array
     {
         $prefixed = array_map(fn ($key) => $this->prefix.$key, $keys);
-        try {
-            $found = $this->cache->getMultiple($prefixed);
-        } catch (ValueError) {
-            // getMultiple needs UTF-8 keys, since they become array keys.
-            $found = [];
-            foreach ($prefixed as $key) {
-                $found[$key] = $this->cache->get($key);
-            }
-        }
+        $found = Key::fetch($this->cache, $prefixed);
 
         $result = [];
         foreach ($keys as $i => $key) {
@@ -92,7 +85,7 @@ class InfinispanStore implements LockProvider, Store
         foreach ($values as $key => $value) {
             $encoded[$this->prefix.$key] = $this->codec->encode($value);
         }
-        $this->cache->putMultiple($encoded, self::ttl($seconds));
+        Key::store($this->cache, $encoded, self::ttl($seconds));
 
         return true;
     }

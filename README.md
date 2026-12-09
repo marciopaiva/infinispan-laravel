@@ -9,9 +9,8 @@
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
 A Laravel cache store, atomic locks and session driver for
-[Infinispan](https://infinispan.org) and Red Hat Data Grid, plus a PSR-16
-cache for any PHP application. It talks Hot Rod, Infinispan's binary
-protocol, through the [`infinispan` PHP
+[Infinispan](https://infinispan.org) and Red Hat Data Grid. It talks Hot
+Rod, Infinispan's binary protocol, through the [`infinispan` PHP
 extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext),
 which keeps its connections for the life of the PHP process: a PHP-FPM
 worker connects once and reuses them for every request. On thread-safe
@@ -153,23 +152,14 @@ answer before it goes on. Under Swoole that pauses every coroutine of
 the worker, so keep Infinispan calls out of code that relies on
 coroutines running side by side.
 
-## PSR-16, without Laravel
+## PSR-16 and PSR-6, without Laravel
 
-`Infinispan\Laravel\SimpleCache` needs only the extension and
-`psr/simple-cache`:
-
-```php
-$client = new Infinispan\Client(['servers' => 'cache.internal:11222']);
-$cache = new Infinispan\Laravel\SimpleCache($client->cache('app'), prefix: 'app:');
-
-$cache->set('greeting', ['hello' => 'world'], 300);
-$cache->get('greeting');
-```
-
-A `null` TTL uses the Infinispan cache's default lifespan, and a TTL of 0
-or less deletes the key, as PSR-16 asks. Connection and server failures
-throw the extension's exceptions (`Infinispan\ConnectionException` and
-others), not PSR-16 exceptions.
+The PSR-16 cache that lived here, `Infinispan\Laravel\SimpleCache`, moved
+to [`marciopaiva/infinispan-psr`](https://github.com/marciopaiva/infinispan-psr),
+with a PSR-6 pool and a plain PHP session handler, none of which need
+Laravel. This package depends on it, so `Infinispan\Psr\SimpleCache` is
+already installed here. The old name still works as a deprecated alias
+and goes away in the next minor version.
 
 ## Tests
 

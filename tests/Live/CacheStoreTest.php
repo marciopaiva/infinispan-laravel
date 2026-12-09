@@ -34,6 +34,15 @@ final class CacheStoreTest extends LiveTestCase
         $this->assertSame([$a => 1, $b => ['x'], $c => null], Cache::many([$a, $b, $c]));
     }
 
+    public function test_many_and_put_many_keep_keys_that_are_not_valid_utf8(): void
+    {
+        [$bytes, $plain] = [self::key("bytes\xff\xfe"), self::key('plain')];
+        Cache::putMany([$bytes => 'b', $plain => 'p'], 60);
+
+        $this->assertSame('b', Cache::get($bytes));
+        $this->assertSame([$bytes => 'b', $plain => 'p'], Cache::many([$bytes, $plain]));
+    }
+
     public function test_add_only_stores_a_missing_key(): void
     {
         $key = self::key('add');

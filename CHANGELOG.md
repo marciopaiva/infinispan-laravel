@@ -7,6 +7,22 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The PSR-16 cache moved to `marciopaiva/infinispan-psr`, which this
+  package now requires, with the value encoding it shares with the cache
+  store. `Infinispan\Laravel\SimpleCache` and
+  `Infinispan\Laravel\InvalidArgumentException` stay as deprecated
+  aliases of `Infinispan\Psr\SimpleCache` and
+  `Infinispan\Psr\InvalidArgumentException` until the next minor version
+  (#10).
+
+### Fixed
+
+- `Cache::putMany` stored a key that is not valid UTF-8 under another
+  key, through the extension's `putMultiple`, so `get` with the original
+  key missed. Such keys are written one by one now.
+
 ### Added
 
 - A guide for applications that use Redis today,
