@@ -50,11 +50,11 @@ composer require marciopaiva/infinispan-laravel:@dev laravel/octane --no-interac
 if [ "$SERVER" = roadrunner ]; then
     # octane:install only offers these when it can ask.
     composer require spiral/roadrunner-cli spiral/roadrunner-http --no-interaction --no-progress --quiet
-    # The binary to match the spiral/roadrunner Composer installed:
+    # The binary to match spiral/roadrunner when Composer installed it:
     # get-binary looks for 3.* unless told otherwise. GITHUB_TOKEN, when
     # set, keeps its GitHub API calls out of the anonymous rate limit.
-    rr_version=$(composer show spiral/roadrunner | sed -n 's/^versions *: \* v\{0,1\}\([0-9]*\)\..*/\1/p')
-    vendor/bin/rr get-binary --no-interaction --filter="$rr_version.*" >/dev/null
+    rr_version=$(composer show spiral/roadrunner 2>/dev/null | sed -n 's/^versions *: \* v\{0,1\}\([0-9]*\)\..*/\1/p')
+    vendor/bin/rr get-binary --no-interaction ${rr_version:+--filter="$rr_version.*"} >/dev/null
 fi
 php artisan octane:install --server="$SERVER" --no-interaction >/dev/null
 
