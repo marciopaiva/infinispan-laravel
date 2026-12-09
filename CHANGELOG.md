@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-09
+
 ### Added
 
 - CI runs a fresh application under Laravel Octane with FrankenPHP,
