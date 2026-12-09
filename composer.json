@@ -1,8 +1,8 @@
 {
     "name": "marciopaiva/infinispan-laravel",
-    "description": "Laravel cache store, atomic locks and session driver, and a PSR-16 cache, for Infinispan through the infinispan PHP extension",
+    "description": "Laravel cache store, atomic locks and session driver for Infinispan through the infinispan PHP extension",
     "type": "library",
-    "keywords": ["infinispan", "data-grid", "hot-rod", "laravel", "cache", "session", "lock", "psr-16"],
+    "keywords": ["infinispan", "data-grid", "hot-rod", "laravel", "cache", "session", "lock"],
     "homepage": "https://github.com/marciopaiva/infinispan-laravel",
     "license": ["MIT", "Apache-2.0"],
     "support": {
@@ -16,7 +16,7 @@
         "illuminate/contracts": "^12.0 || ^13.0",
         "illuminate/session": "^12.0 || ^13.0",
         "illuminate/support": "^12.0 || ^13.0",
-        "psr/simple-cache": "^2.0 || ^3.0"
+        "marciopaiva/infinispan-psr": "^0.1"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0 || ^11.0",
