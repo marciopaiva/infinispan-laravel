@@ -7,6 +7,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- CI runs a fresh application under Laravel Octane with FrankenPHP,
+  RoadRunner and Swoole, and the README has an Octane section (#12).
+
 ### Changed
 
 - Accepts the `infinispan` extension 0.6, which adds thread-safe PHP
