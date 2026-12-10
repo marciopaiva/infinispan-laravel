@@ -181,6 +181,13 @@ ci/infinispan/teardown.sh
 
 `INFINISPAN_VERSION` picks the server image, 15.1 by default.
 
+## Questions and bug reports
+
+Ask questions in the
+[Discussions](https://github.com/marciopaiva/infinispan-hotrod-rs/discussions)
+of the source repository, shared by every Infinispan package here.
+Report bugs in this package as [issues](https://github.com/marciopaiva/infinispan-laravel/issues).
+
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
