@@ -5,6 +5,12 @@
     "keywords": ["infinispan", "data-grid", "hot-rod", "laravel", "cache", "session", "lock"],
     "homepage": "https://github.com/marciopaiva/infinispan-laravel",
     "license": ["MIT", "Apache-2.0"],
+    "authors": [
+        {
+            "name": "Marcio Paiva Barbosa",
+            "homepage": "https://github.com/marciopaiva"
+        }
+    ],
     "support": {
         "issues": "https://github.com/marciopaiva/infinispan-laravel/issues",
         "source": "https://github.com/marciopaiva/infinispan-laravel"
