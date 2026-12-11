@@ -7,6 +7,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
 ### Changed
 
 - Accept version 0.7 of the infinispan extension, which adds a `uri`
