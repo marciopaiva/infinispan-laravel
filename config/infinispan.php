@@ -36,6 +36,12 @@ return [
     // client's default when not set.
     'max_retries' => env('INFINISPAN_MAX_RETRIES'),
 
+    // `basic` sends every request to the servers above, for a server whose
+    // announced address the application cannot reach, such as one in a
+    // container under Docker Desktop, Podman without root or WSL. Needs
+    // version 0.8 of the extension; the client's default when not set.
+    'intelligence' => env('INFINISPAN_INTELLIGENCE'),
+
     // The caches the cache store, its atomic locks and the session driver
     // use. They must exist on the server.
     'cache' => env('INFINISPAN_CACHE', 'laravel-cache'),

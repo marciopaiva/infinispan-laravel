@@ -21,6 +21,7 @@ SESSION_DRIVER=infinispan
 INFINISPAN_SERVERS=127.0.0.1:11222
 INFINISPAN_USERNAME=testuser
 INFINISPAN_PASSWORD=testpass
+INFINISPAN_INTELLIGENCE=basic
 ENV
 cat "$package/ci/app/routes.php" | sed 1d >> routes/web.php
 

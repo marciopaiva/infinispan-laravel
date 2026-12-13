@@ -7,6 +7,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `INFINISPAN_INTELLIGENCE`, passed to the extension's `intelligence`
+  option. `basic` keeps the client to `INFINISPAN_SERVERS`, for a server
+  in a container whose announced address the application cannot reach.
+  Needs version 0.8 of the extension.
+
 ## [0.3.2] - 2026-12-12
 
 ### Changed
