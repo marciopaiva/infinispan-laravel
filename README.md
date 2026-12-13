@@ -79,10 +79,18 @@ INFINISPAN_PASSWORD=secret
 | `INFINISPAN_TLS_CERT`, `INFINISPAN_TLS_KEY` | not set | A client certificate and its key, for mutual TLS. |
 | `INFINISPAN_TIMEOUT` | `5` | Seconds allowed for connecting and for each operation. |
 | `INFINISPAN_MAX_RETRIES` | the client's | How often a failed operation is retried on another node. |
+| `INFINISPAN_INTELLIGENCE` | the client's | `basic` sends every request to `INFINISPAN_SERVERS`; see below. Needs version 0.8 of the extension. |
 | `INFINISPAN_CACHE` | `laravel-cache` | The cache the cache store uses. |
 | `INFINISPAN_LOCK_CACHE` | `laravel-locks` | The cache atomic locks live in. |
 | `INFINISPAN_SESSION_CACHE` | `laravel-sessions` | The cache the session driver uses. |
 | `INFINISPAN_CACHE_CONFIGURATION` | a distributed cache | What `infinispan:caches` creates missing caches with. |
+
+With the server in a container under Docker Desktop on macOS or Windows,
+Podman without root, or WSL, set `INFINISPAN_INTELLIGENCE=basic`. The
+server announces the container's own address, which the application
+cannot reach, and without `basic` some operations wait for the timeout.
+The [extension's guide](https://marciopaiva.github.io/infinispan-php/#_basic_intelligence)
+explains why.
 
 To change more than the environment allows, publish the configuration:
 

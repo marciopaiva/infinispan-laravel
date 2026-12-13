@@ -29,6 +29,7 @@ final class ClientOptionsTest extends TestCase
             'tls' => ['enabled' => 'true', 'server_name' => 'grid', 'ca_file' => '/ca.pem', 'cert_file' => null, 'key_file' => ''],
             'timeout' => '2.5',
             'max_retries' => '3',
+            'intelligence' => 'BASIC',
         ]);
 
         $this->assertSame([
@@ -39,6 +40,7 @@ final class ClientOptionsTest extends TestCase
             'tls' => ['server_name' => 'grid', 'ca_file' => '/ca.pem'],
             'timeout' => 2.5,
             'max_retries' => 3,
+            'intelligence' => 'basic',
         ], $options);
     }
 
