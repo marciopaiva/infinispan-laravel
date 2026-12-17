@@ -13,7 +13,8 @@ return [
     'username' => env('INFINISPAN_USERNAME'),
     'password' => env('INFINISPAN_PASSWORD'),
 
-    // SCRAM-SHA-512, DIGEST-SHA-256 or PLAIN. Use PLAIN only over TLS.
+    // SCRAM-SHA-512, SCRAM-SHA-256 (with an extension release later than
+    // 0.10.0), DIGEST-SHA-256 or PLAIN. Use PLAIN only over TLS.
     'sasl_mechanism' => env('INFINISPAN_SASL_MECHANISM', 'SCRAM-SHA-512'),
 
     'tls' => [
