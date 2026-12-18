@@ -14,8 +14,8 @@ return [
     'password' => env('INFINISPAN_PASSWORD'),
 
     // SCRAM-SHA-512, SCRAM-SHA-256, DIGEST-SHA-256, PLAIN or EXTERNAL.
-    // SCRAM-SHA-256 and EXTERNAL need an extension release later than
-    // 0.10.0. Use PLAIN only over TLS. EXTERNAL takes no username: it
+    // SCRAM-SHA-256 and EXTERNAL need version 0.10.1 or later of the
+    // extension. Use PLAIN only over TLS. EXTERNAL takes no username: it
     // authenticates with the TLS client certificate.
     'sasl_mechanism' => env('INFINISPAN_SASL_MECHANISM', 'SCRAM-SHA-512'),
 
