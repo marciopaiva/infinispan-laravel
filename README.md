@@ -70,9 +70,9 @@ INFINISPAN_PASSWORD=secret
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `INFINISPAN_SERVERS` | `127.0.0.1:11222` | Seed servers as `host:port`, separated by commas. The client discovers the rest of a cluster and routes each key to the node that owns it. |
-| `INFINISPAN_USERNAME` | not set | Without it, the client does not authenticate. |
+| `INFINISPAN_USERNAME` | not set | Without it, the client does not authenticate, unless the mechanism is `EXTERNAL`. |
 | `INFINISPAN_PASSWORD` | not set | Required when a username is set. |
-| `INFINISPAN_SASL_MECHANISM` | `SCRAM-SHA-512` | `SCRAM-SHA-512`, `SCRAM-SHA-256` (with an extension release later than 0.10.0), `DIGEST-SHA-256` or `PLAIN`. Use `PLAIN` only over TLS. |
+| `INFINISPAN_SASL_MECHANISM` | `SCRAM-SHA-512` | `SCRAM-SHA-512`, `SCRAM-SHA-256`, `DIGEST-SHA-256`, `PLAIN` or `EXTERNAL`. `SCRAM-SHA-256` and `EXTERNAL` need an extension release later than 0.10.0. Use `PLAIN` only over TLS. `EXTERNAL` takes no username: it authenticates with `INFINISPAN_TLS_CERT` and `INFINISPAN_TLS_KEY`. |
 | `INFINISPAN_TLS` | `false` | Connect over TLS. |
 | `INFINISPAN_TLS_SERVER_NAME` | the first server's host | The name the server certificate must carry. |
 | `INFINISPAN_TLS_CA` | not set | A PEM file with the CA certificates to trust. Without it, the operating system's trust store is used. |

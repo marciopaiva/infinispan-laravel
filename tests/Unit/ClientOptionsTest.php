@@ -59,4 +59,23 @@ final class ClientOptionsTest extends TestCase
         $this->assertArrayNotHasKey('username', $options);
         $this->assertArrayNotHasKey('password', $options);
     }
+
+    public function test_external_authenticates_with_the_client_certificate_alone(): void
+    {
+        $options = ClientOptions::fromConfig([
+            'servers' => 'a:1',
+            'sasl_mechanism' => 'EXTERNAL',
+            'tls' => ['enabled' => 'true', 'cert_file' => '/client.pem', 'key_file' => '/client-key.pem'],
+        ]);
+
+        $this->assertSame('EXTERNAL', $options['sasl_mechanism']);
+        $this->assertArrayNotHasKey('username', $options);
+        $this->assertSame(['cert_file' => '/client.pem', 'key_file' => '/client-key.pem'], $options['tls']);
+    }
+
+    public function test_another_mechanism_without_a_username_means_no_authentication(): void
+    {
+        $options = ClientOptions::fromConfig(['servers' => 'a:1', 'sasl_mechanism' => 'SCRAM-SHA-512']);
+        $this->assertArrayNotHasKey('sasl_mechanism', $options);
+    }
 }
