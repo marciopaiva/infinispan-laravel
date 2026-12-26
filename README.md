@@ -1,74 +1,74 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/marciopaiva/infinispan-hotrod-rs/main/docs/assets/logo.svg" width="96" alt="">
+
 # infinispan-laravel
 
-[![CI](https://github.com/marciopaiva/infinispan-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/marciopaiva/infinispan-laravel/actions/workflows/ci.yml)
-[![Packagist](https://img.shields.io/packagist/v/marciopaiva/infinispan-laravel.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
-[![Downloads](https://img.shields.io/packagist/dt/marciopaiva/infinispan-laravel.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
-[![PHP](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/php.svg)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
-[![ext-infinispan](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/ext-infinispan.svg?label=ext-infinispan)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
-[![Laravel](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/illuminate%2Fsupport.svg?label=Laravel)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+**[Infinispan](https://infinispan.org) and Red Hat Data Grid cache, locks and sessions for Laravel.**
 
-A Laravel cache store, atomic locks and session driver for
-[Infinispan](https://infinispan.org) and Red Hat Data Grid. It talks Hot
-Rod, Infinispan's binary protocol, through the [`infinispan` PHP
-extension](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext),
-which keeps its connections for the life of the PHP process: a PHP-FPM
-worker connects once and reuses them for every request. On thread-safe
-PHP, such as FrankenPHP, each PHP thread does the same.
+[![CI](https://img.shields.io/github/actions/workflow/status/marciopaiva/infinispan-laravel/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/marciopaiva/infinispan-laravel/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/marciopaiva/infinispan-laravel?style=flat-square&label=packagist&color=6366f1)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![Laravel](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/illuminate%2Fsupport?style=flat-square&label=Laravel&color=0ea5e9)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
+[![PHP](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-laravel/php?style=flat-square&label=PHP&color=0ea5e9)](https://packagist.org/packages/marciopaiva/infinispan-laravel)
 
-**Status: early, pre-1.0.** Laravel 12 and 13, PHP 8.2 to 8.5, Linux, with
-the `infinispan` extension in the versions the `ext-infinispan` badge
-shows.
+[Quick start](#quick-start) · [Configuration](#configuration) · [Features](#features) · [Octane](#laravel-octane) · [Coming from Redis](docs/coming-from-redis.md) · [Changelog](CHANGELOG.md)
 
-Moving from Redis? [Coming from Redis](docs/coming-from-redis.md) maps
-each Redis setting to its Infinispan counterpart and lists what has none.
+</div>
 
-## Install
+- **Cache, atomic locks and sessions** through Laravel's own APIs: no code to change
+- **Persistent connections**: a PHP-FPM worker connects once and reuses the connection
+- **Cluster aware**: sends each key to the node that owns it
+- **Works with Octane** on FrankenPHP, RoadRunner and Swoole
 
-The extension comes first. [PIE](https://github.com/php/pie) 1.6 or newer
-installs a prebuilt binary (x86_64 and arm64, glibc 2.28+ or musl):
+This is a community package, pre-1.0 and tested on Linux.
 
-```sh
+## Quick start
+
+**1. Install** the extension with [PIE](https://github.com/php/pie) 1.6 or newer, then the package
+
+```shell
 pie install marciopaiva/infinispan-php
-```
-
-Then the package. Laravel discovers its service provider:
-
-```sh
 composer require marciopaiva/infinispan-laravel
 ```
 
-The server needs the caches the drivers use, `laravel-cache`,
-`laravel-locks` and `laravel-sessions` by default. Once the connection
-is configured (below), create the missing ones:
+**2. Start a server.** Skip this step if you already have one.
 
-```sh
-php artisan infinispan:caches
+```shell
+docker run -d --name infinispan -p 11222:11222 \
+  -e USER=admin -e PASS=secret docker.io/infinispan/server:16.3
 ```
 
-It creates each missing cache as a distributed cache, or with the
-configuration in `INFINISPAN_CACHE_CONFIGURATION` (XML, JSON or YAML),
-and leaves existing ones alone. `--volatile` keeps them out of the
-server's configuration, so a restart removes them. The user needs the
-server's admin permission. Caches can also be defined in the server's
-own configuration instead. A cache with no default lifespan keeps
-`Cache::forever` values forever; with one, that lifespan applies.
+**3. Select the drivers** in `.env`
 
-## Configure
-
-Point the drivers at the server in `.env`:
-
-```dotenv
+```ini
 CACHE_STORE=infinispan
 SESSION_DRIVER=infinispan
 
 INFINISPAN_SERVERS=127.0.0.1:11222
 INFINISPAN_USERNAME=admin
 INFINISPAN_PASSWORD=secret
+# Only for a server in a local container
+INFINISPAN_INTELLIGENCE=basic
 ```
 
+**4. Create the caches**
+
+```shell
+php artisan infinispan:caches
+```
+
+Laravel's `Cache`, `Cache::lock()` and sessions now use Infinispan.
+
+> [!NOTE]
+> `infinispan:caches` needs a user with the admin permission. It creates only the caches that are missing, and `--volatile` makes them disappear when the server restarts. You can also define them on the server.
+
+## Configuration
+
+<details>
+<summary><b>All environment variables</b></summary>
+
 | Variable | Default | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `INFINISPAN_SERVERS` | `127.0.0.1:11222` | Seed servers as `host:port`, separated by commas. The client discovers the rest of a cluster and routes each key to the node that owns it. |
 | `INFINISPAN_USERNAME` | not set | Without it, the client does not authenticate, unless the mechanism is `EXTERNAL`. |
 | `INFINISPAN_PASSWORD` | not set | Required when a username is set. |
@@ -79,109 +79,69 @@ INFINISPAN_PASSWORD=secret
 | `INFINISPAN_TLS_CERT`, `INFINISPAN_TLS_KEY` | not set | A client certificate and its key, for mutual TLS. |
 | `INFINISPAN_TIMEOUT` | `5` | Seconds allowed for connecting and for each operation. |
 | `INFINISPAN_MAX_RETRIES` | the client's | How often a failed operation is retried on another node. |
-| `INFINISPAN_INTELLIGENCE` | the client's | `basic` sends every request to `INFINISPAN_SERVERS`; see below. Needs version 0.8 of the extension. |
+| `INFINISPAN_INTELLIGENCE` | the client's | `basic` sends every request to `INFINISPAN_SERVERS`; for a server in a local container. Needs version 0.8 of the extension. |
 | `INFINISPAN_CACHE` | `laravel-cache` | The cache the cache store uses. |
 | `INFINISPAN_LOCK_CACHE` | `laravel-locks` | The cache atomic locks live in. |
 | `INFINISPAN_SESSION_CACHE` | `laravel-sessions` | The cache the session driver uses. |
 | `INFINISPAN_CACHE_CONFIGURATION` | a distributed cache | What `infinispan:caches` creates missing caches with. |
 
-With the server in a container under Docker Desktop on macOS or Windows,
-Podman without root, or WSL, set `INFINISPAN_INTELLIGENCE=basic`. The
-server announces the container's own address, which the application
-cannot reach, and without `basic` some operations wait for the timeout.
-The [extension's guide](https://marciopaiva.github.io/infinispan-php/#_basic_intelligence)
-explains why.
+</details>
 
-To change more than the environment allows, publish the configuration:
+To change more than the environment allows, publish the configuration file:
 
-```sh
+```shell
 php artisan vendor:publish --tag=infinispan-config
 ```
 
-The package declares a store named `infinispan`. More stores can share the
-connection with other caches or prefixes in `config/cache.php`:
+More stores can share the connection. Add them in `config/cache.php`:
 
 ```php
 'stores' => [
     'reports' => [
         'driver' => 'infinispan',
-        'cache' => 'reports',          // default: INFINISPAN_CACHE
+        'cache' => 'reports',           // default: INFINISPAN_CACHE
         'lock_cache' => 'laravel-locks', // default: INFINISPAN_LOCK_CACHE
-        'prefix' => 'reports:',        // default: cache.prefix
+        'prefix' => 'reports:',         // default: cache.prefix
     ],
 ],
 ```
 
-## What it does
+## Features
 
-- **Cache store.** Everything Laravel's `Cache` offers. Values are
-  serialized, except integers and floats, which are stored as text so
-  that increments work on them. `serializable_classes` (Laravel's
-  `cache.serializable_classes`, or per store) limits which classes a
-  cached object may be.
-- **`Cache::add`** is one `putIfAbsent`, atomic on the server.
-- **Atomic increments.** `increment`, `decrement` and `touch` read the
-  value with its version and write only if nobody wrote in between,
-  retrying with a short random backoff. They are atomic across every
-  process and server node, and keep the value's expiry. A missing key
-  starts from 0, as in Redis. After 32 lost races in a row an increment
-  throws `Infinispan\Laravel\ContentionException`.
-- **Atomic locks.** `Cache::lock()` acquires with `putIfAbsent`. Release
-  and refresh check the owner and write only if the lock entry is
-  unchanged, so a former owner whose lock expired never releases or
-  extends the lock someone else holds now. `restoreLock`, `block` and
-  `forceRelease` work as usual. Give the lock cache no default lifespan
-  or expiration: a lock taken for 0 seconds, meant to last until it is
-  released, gets the cache's default lifespan instead.
-- **Sessions.** One entry per session, expiring after `session.lifetime`.
-  The server removes expired sessions, so garbage collection does nothing.
-- **`flush`** clears the whole Infinispan cache, so give each application
-  a cache of its own rather than only a prefix.
+| Feature | Behavior |
+|---|---|
+| Cache store | Everything Laravel's `Cache` offers, including `serializable_classes` |
+| `Cache::add` | Atomic on the server |
+| `increment`, `decrement`, `touch` | Atomic across processes and nodes, and keep the expiry. After 32 lost races in a row, an increment throws `Infinispan\Laravel\ContentionException`. |
+| `Cache::lock` | Only the current owner can release or refresh it, even after it expires |
+| Sessions | One entry each. The server removes expired ones. |
+
+> [!WARNING]
+> `Cache::flush()` empties the whole Infinispan cache, whatever the prefix. Give each application its own.
+
+Set no default lifespan on the lock cache: a lock taken for 0 seconds, meant to last until released, would expire with it. In the main cache, a default lifespan also applies to `Cache::forever`.
 
 ## Laravel Octane
 
-The package works under [Octane](https://laravel.com/docs/octane) with
-FrankenPHP, RoadRunner and Swoole, and CI runs a fresh application on
-each of them. Octane keeps workers alive between requests, and the
-extension keeps its connections with them: each worker connects once,
-on its first request, and nothing needs resetting between requests.
+| Server | Connections | Notes |
+|---|---|---|
+| FrankenPHP | One set for each PHP thread | Needs a build that loads extensions, such as the `dunglas/frankenphp` image. The binary `octane:install` downloads cannot. |
+| RoadRunner | One set for each worker | |
+| Swoole | One set for each worker | A call to Infinispan pauses every coroutine of the worker |
 
-- **FrankenPHP** runs thread-safe PHP, which the extension supports
-  from 0.6. Use a FrankenPHP that loads PHP extensions, such as the
-  `dunglas/frankenphp` Docker image, and install the extension in it
-  with `pie install marciopaiva/infinispan-php`. The static binary
-  `octane:install` downloads embeds its own PHP and cannot load it.
-  Each PHP thread keeps its own connections.
-- **RoadRunner** and **Swoole** run non-thread-safe PHP, with one set of
-  connections per worker process.
+Nothing needs resetting between requests. CI runs a new application on each server.
 
-Calls to Infinispan are synchronous: a worker waits for the server's
-answer before it goes on. Under Swoole that pauses every coroutine of
-the worker, so keep Infinispan calls out of code that relies on
-coroutines running side by side.
+## Without Laravel
 
-## PSR-16 and PSR-6, without Laravel
+[infinispan-psr](https://github.com/marciopaiva/infinispan-psr) has PSR-16 and PSR-6 caches and a session handler for plain PHP. This package already installs it. `Infinispan\Laravel\SimpleCache` is now a deprecated alias of its `Infinispan\Psr\SimpleCache`.
 
-The PSR-16 cache that lived here, `Infinispan\Laravel\SimpleCache`, moved
-to [`marciopaiva/infinispan-psr`](https://github.com/marciopaiva/infinispan-psr),
-with a PSR-6 pool and a plain PHP session handler, none of which need
-Laravel. This package depends on it, so `Infinispan\Psr\SimpleCache` is
-already installed here. The old name still works as a deprecated alias
-and goes away in the next minor version.
+## Development
 
-## Tests
-
-Unit tests need the extension but no server:
-
-```sh
+```shell
 composer install
-vendor/bin/phpunit --testsuite unit
-```
+vendor/bin/phpunit --testsuite unit    # Needs the extension
 
-Live tests need Docker for the server:
-
-```sh
-ci/infinispan/setup.sh
+ci/infinispan/setup.sh                 # Tests against a real server, in Docker
 INFINISPAN_LIVE=1 INFINISPAN_USERNAME=testuser INFINISPAN_PASSWORD=testpass \
   vendor/bin/phpunit --testsuite live
 ci/infinispan/teardown.sh
@@ -189,14 +149,10 @@ ci/infinispan/teardown.sh
 
 `INFINISPAN_VERSION` picks the server image, 15.1 by default.
 
-## Questions and bug reports
+## Help
 
-Ask questions in the
-[Discussions](https://github.com/marciopaiva/infinispan-hotrod-rs/discussions)
-of the source repository, shared by every Infinispan package here.
-Report bugs in this package as [issues](https://github.com/marciopaiva/infinispan-laravel/issues).
+Ask questions in the [Discussions](https://github.com/marciopaiva/infinispan-hotrod-rs/discussions), shared by every Infinispan package here, and report bugs as [issues](https://github.com/marciopaiva/infinispan-laravel/issues).
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
-[MIT license](LICENSE-MIT), at your option.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
